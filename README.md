@@ -3,16 +3,29 @@
 # Restaurant Mane
 
 Aplicacion fullstack para un restaurante, construida como mini taller con React,
-FastAPI, SQLite, Docker y GitHub Actions.
+FastAPI, PostgreSQL, Docker y GitHub Actions.
 
 ## Stack
 
 - Frontend: React + Vite + CSS Modules
 - Backend: FastAPI + SQLAlchemy + Pydantic
-- Base de datos: SQLite
+- Base de datos: PostgreSQL (SQLite como fallback en desarrollo sin Docker)
 - Testing: pytest + FastAPI TestClient
 - Contenedores: Docker + Docker Compose
 - CI/CD: GitHub Actions
+
+## Variables de entorno
+
+Copiar `.env.example` a `.env` y ajustar los valores:
+
+| Variable | Usada por | Descripcion |
+| --- | --- | --- |
+| `POSTGRES_USER` | db | Usuario de PostgreSQL |
+| `POSTGRES_PASSWORD` | db | Contrasena de PostgreSQL |
+| `POSTGRES_DB` | db | Nombre de la base de datos |
+| `DATABASE_URL` | backend | Cadena de conexion. Si no se define, usa SQLite local |
+| `ALLOWED_ORIGINS` | backend | Origenes permitidos por CORS, separados por comas |
+| `VITE_API_URL` | frontend | URL del API que consume el navegador (build arg) |
 
 ## Estructura
 
@@ -41,11 +54,13 @@ restaurant-mane/
 │   │   ├── main.jsx
 │   │   └── index.css
 │   ├── package.json
+│   ├── nginx.conf
 │   └── Dockerfile
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
 ├── docker-compose.yml
+├── .env.example
 ├── README.md
 └── AGENTS.md
 ```
@@ -92,24 +107,29 @@ pytest
 
 ## Docker
 
-Levantar toda la aplicacion:
+Levanta los tres servicios (`db` PostgreSQL, `backend` FastAPI y `frontend`
+React servido por Nginx). No requiere tener Python, Node ni PostgreSQL
+instalados en el equipo.
 
 ```powershell
 docker compose up --build
 ```
 
-Construir contenedores por separado:
+Verificar:
+
+- Sitio: `http://localhost:5173`
+- API: `http://localhost:8000`
+
+Consultar la base de datos directamente:
 
 ```powershell
-docker build -t restaurant-backend ./backend
-docker build -t restaurant-frontend ./frontend
+docker compose exec db psql -U restaurant -d restaurant_mane -c "select * from menu_items;"
 ```
 
-Ejecutar contenedores por separado:
+Detener y borrar los datos de PostgreSQL:
 
 ```powershell
-docker run -p 8000:8000 restaurant-backend
-docker run -p 5173:5173 restaurant-frontend
+docker compose down -v
 ```
 
 ## Endpoints principales
