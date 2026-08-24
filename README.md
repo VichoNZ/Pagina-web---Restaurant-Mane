@@ -1,5 +1,4 @@
 
-=======
 # Restaurant Mane
 
 Aplicacion fullstack para un restaurante, construida como mini taller con React,
